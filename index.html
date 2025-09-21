@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberForensics Pro - Email Fraud Investigation Platform</title>
+  <style>
+    /* === Professional Dark Theme CSS === */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #18181b 0%, #23272f 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+    .header {
+      background: #23272f;
+      border-bottom: 1px solid #2d3340;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #38bdf8;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px #0ea5e9;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 1rem;
+    }
+    .nav-tab {
+      padding: 0.75rem 1.5rem;
+      background: #23272f;
+      border: 1px solid #2d3340;
+      border-radius: 8px;
+      color: #e5e7eb;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    .nav-tab:hover, .nav-tab.active {
+      background: #0ea5e9;
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 16px rgba(14,165,233,0.12);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #23272f;
+      border: 1px solid #2d3340;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(14,165,233,0.10);
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .status-card {
+      background: #18181b;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #2d3340;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .status-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    }
+    .status-number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-bottom: 0.5rem;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .alert {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid;
+      font-size: 1rem;
+      background: #23272f;
+      color: #e5e7eb;
+    }
+    .alert-success { border-left-color: #22c55e; background: #1e293b; color: #22c55e; }
+    .alert-warning { border-left-color: #f59e0b; background: #334155; color: #f59e0b; }
+    .alert-danger { border-left-color: #ef4444; background: #3b1e1e; color: #ef4444; }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(2px);
+    }
+    .modal-content {
+      background: #23272f;
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 80%;
+      max-width: 600px;
+      border: 1px solid #2d3340;
+      box-shadow: 0 4px 24px rgba(14,165,233,0.10);
+    }
+    .close {
+      color: #94a3b8;
+      float: right;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .close:hover { color: #38bdf8; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .loading { animation: pulse 2s infinite; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">🔒 CyberForensics Pro</div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showTab('dashboard', event)">Dashboard</button>
+        <button class="nav-tab" onclick="showTab('investigation', event)">Investigation</button>
+        <button class="nav-tab" onclick="showTab('evidence', event)">Evidence</button>
+        <button class="nav-tab" onclick="showTab('reports', event)">Reports</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Dashboard -->
+    <div id="dashboard" class="tab-content active">
+      <div class="status-grid">
+        <div class="status-card"><div class="status-number" id="activeInvestigations">5</div><div>Active Investigations</div></div>
+        <div class="status-card"><div class="status-number" id="evidenceItems">127</div><div>Evidence Items</div></div>
+        <div class="status-card"><div class="status-number" id="threatsDetected">23</div><div>Threats Detected</div></div>
+        <div class="status-card"><div class="status-number" id="casesResolved">89</div><div>Cases Resolved</div></div>
+      </div>
+      <div class="dashboard">
+        <div class="card"><div class="card-title">🚨 Recent Alerts</div>
+          <div class="alert alert-danger"><strong>High Priority:</strong> Suspicious wire transfer detected</div>
+          <div class="alert alert-warning"><strong>Medium Priority:</strong> Unusual login pattern detected</div>
+          <div class="alert alert-success"><strong>Resolved:</strong> Phishing attempt blocked</div>
+        </div>
+        <div class="card"><div class="card-title">📊 Investigation Progress</div>
+          <p>Email Analysis 75%</p><div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+          <p>Digital Forensics 45%</p><div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+          <p>Evidence Collection 90%</p><div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+        </div>
+        <div class="card"><div class="card-title">📅 Investigation Timeline</div>
+          <div class="timeline-item"><div class="timeline-time">2h ago</div><div class="timeline-content">Fraudulent email detected</div></div>
+          <div class="timeline-item"><div class="timeline-time">4h ago</div><div class="timeline-content">Headers analyzed</div></div>
+          <div class="timeline-item"><div class="timeline-time">1 day ago</div><div class="timeline-content">Investigation started</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investigation -->
+    <div id="investigation" class="tab-content">
+      <div class="card">
+        <div class="card-title">🔍 New Investigation</div>
+        <form id="investigationForm">
+          <input id="caseId" placeholder="Case ID" required class="form-input"><br><br>
+          <select id="investigationType"><option>Email Fraud</option><option>Data Breach</option></select><br><br>
+          <select id="priority"><option>High</option><option>Low</option></select><br><br>
+          <input id="investigator" placeholder="Investigator" class="form-input"><br><br>
+          <textarea id="caseDescription" placeholder="Description"></textarea><br>
+          <button type="submit" class="btn btn-primary">Create Investigation</button>
+        </form>
+      </div>
+      <div class="card" style="margin-top:2rem;">
+        <div class="card-title">📋 Investigations List</div>
+        <table class="evidence-table"><thead><tr><th>ID</th><th>Type</th><th>Priority</th><th>Investigator</th><th>Description</th></tr></thead><tbody id="investigationTableBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Evidence -->
+    <div id="evidence" class="tab-content">
+      <div class="card">
+        <div class="card-title">🗂️ Evidence Management</div>
+        <button onclick="showModal('evidenceModal')" class="btn btn-primary">Add Evidence</button>
+        <table class="evidence-table"><thead><tr><th>ID</th><th>Type</th><th>Date</th><th>Hash</th><th>Status</th></tr></thead><tbody id="evidenceTableBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Reports -->
+    <div id="reports" class="tab-content">
+      <div class="card"><div class="card-title">📋 Reports</div><p>Coming soon...</p></div>
+    </div>
+  </div>
+
+  <!-- Evidence Modal -->
+  <div id="evidenceModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="hideModal('evidenceModal')">&times;</span>
+      <h2>Add Evidence</h2>
+      <form id="evidenceForm">
+        <select id="evidenceType"><option>Email</option><option>File</option></select><br><br>
+        <textarea id="evidenceDescription" placeholder="Description"></textarea><br><br>
+        <input id="custody" placeholder="Collected by"><br><br>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Backend API base URL (adjust if needed)
+    const API_BASE = "http://localhost:8000";
+
+    function showTab(tabName, evt) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      evt.target.classList.add('active');
+      if(tabName === 'investigation') fetchInvestigations();
+      if(tabName === 'evidence') fetchEvidence();
+    }
+
+    function showModal(id){ document.getElementById(id).style.display="block"; }
+    function hideModal(id){ document.getElementById(id).style.display="none"; }
+
+    // --- Investigation Form ---
+    document.getElementById("investigationForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const inv = {
+        id: document.getElementById("caseId").value,
+        type: document.getElementById("investigationType").value,
+        priority: document.getElementById("priority").value,
+        investigator: document.getElementById("investigator").value,
+        description: document.getElementById("caseDescription").value
+      };
+      try {
+        const res = await fetch(`${API_BASE}/investigations`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inv)
+        });
+        if(res.ok) {
+          alert("Investigation Created!");
+          fetchInvestigations();
+        } else {
+          alert("Error creating investigation");
+        }
+      } catch(err) {
+        alert("Backend error: " + err);
+      }
+      e.target.reset();
+    });
+
+    async function fetchInvestigations() {
+      try {
+        const res = await fetch(`${API_BASE}/investigations`);
+        if(res.ok) {
+          const data = await res.json();
+          updateInvestigationTable(data);
+        }
+      } catch(err) {
+        console.error("Error fetching investigations:", err);
+      }
+    }
+
+    function updateInvestigationTable(investigations) {
+      const tbody = document.getElementById("investigationTableBody");
+      tbody.innerHTML = "";
+      (investigations || []).forEach(inv => {
+        let row = `<tr><td>${inv.id}</td><td>${inv.type}</td><td>${inv.priority}</td><td>${inv.investigator}</td><td>${inv.description}</td></tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // --- Evidence Form ---
+    document.getElementById("evidenceForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const newEv = {
+        id: `EV-${Date.now()}`,
+        type: document.getElementById("evidenceType").value,
+        description: document.getElementById("evidenceDescription").value,
+        custody: document.getElementById("custody").value,
+        date: new Date().toLocaleString(),
+        hash: Math.random().toString(36).substring(2,8),
+        status: "Collected"
+      };
+      try {
+        const res = await fetch(`${API_BASE}/evidence`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newEv)
+        });
+        if(res.ok) {
+          fetchEvidence();
+          hideModal("evidenceModal");
+        } else {
+          alert("Error adding evidence");
+        }
+      } catch(err) {
+        alert("Backend error: " + err);
+      }
+      e.target.reset();
+    });
+
+    async function fetchEvidence() {
+      try {
+        const res = await fetch(`${API_BASE}/evidence`);
+        if(res.ok) {
+          const data = await res.json();
+          updateEvidenceTable(data);
+        }
+      } catch(err) {
+        console.error("Error fetching evidence:", err);
+      }
+    }
+
+    function updateEvidenceTable(evidenceList) {
+      const tbody = document.getElementById("evidenceTableBody");
+      tbody.innerHTML = "";
+      (evidenceList || []).forEach(ev => {
+        let row = `<tr><td>${ev.id}</td><td>${ev.type}</td><td>${ev.date}</td><td>${ev.hash}</td><td>${ev.status}</td></tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // Initial fetch for dashboard numbers (optional)
+    fetchEvidence();
+    fetchInvestigations();
+  </script>
+</body>
+</html>
